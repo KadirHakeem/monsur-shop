@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaftan & Caps</title>
+<meta name="claude:search" content="An online shop for woven caps and kaftan fabrics, with a scrolling runway of products, category tabs, a cart and Paystack checkout. Dark runway band over a warm paper-coloured product grid. A small e-commerce storefront.">
+
+<meta name="description" content="Hand-picked caps and premium kaftan fabrics in Nigeria. Pay securely online.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="products.js"></script>
+<script src="https://js.paystack.co/v2/inline.js" defer></script>
+<style>
+  :root{
+    --ink:#14110f; --ink-2:#2a241f; --paper:#f6f1e8; --paper-2:#efe7d8;
+    --gold:#b8873b; --gold-2:#d8b06a; --muted:#7a6f63; --line:#e0d5c2;
+    --ok:#2f7a4b; --warn:#a6402d;
+    --serif:"Cormorant Garamond", Georgia, "Times New Roman", serif;
+    --sans:Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:var(--sans);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+  img{display:block;max-width:100%}
+  button{font:inherit;cursor:pointer}
+  a{color:inherit}
+
+  .testbar{background:var(--warn);color:#fff;text-align:center;font-size:13px;padding:6px 12px}
+
+  header.top{position:sticky;top:0;z-index:20;background:rgba(20,17,15,.96);color:var(--paper);
+    display:flex;align-items:center;justify-content:space-between;padding:14px clamp(16px,4vw,48px);backdrop-filter:blur(6px)}
+  .brand{font-family:var(--serif);font-size:clamp(22px,3vw,28px);font-weight:700;letter-spacing:.5px}
+  .brand span{color:var(--gold-2)}
+  .cart-btn{background:transparent;border:1px solid var(--gold);color:var(--paper);border-radius:999px;padding:8px 16px;display:flex;gap:8px;align-items:center}
+  .cart-btn b{background:var(--gold);color:var(--ink);border-radius:999px;min-width:22px;height:22px;display:inline-grid;place-items:center;font-size:12px}
+
+  /* Runway */
+  .runway{background:var(--ink);color:var(--paper);padding:clamp(36px,6vw,72px) 0 clamp(28px,4vw,48px);overflow:hidden;position:relative}
+  .runway-head{padding:0 clamp(16px,4vw,48px);max-width:1200px;margin:0 auto 28px}
+  .eyebrow{text-transform:uppercase;letter-spacing:.22em;font-size:12px;color:var(--gold-2)}
+  .runway h1{font-family:var(--serif);font-weight:600;font-size:clamp(36px,6vw,68px);line-height:1.02;margin:10px 0 12px}
+  .runway p{color:#cfc4b4;max-width:560px;margin:0;line-height:1.55}
+  .stage{position:relative}
+  .stage::before,.stage::after{content:"";position:absolute;top:0;bottom:0;width:8vw;z-index:2;pointer-events:none}
+  .stage::before{left:0;background:linear-gradient(90deg,var(--ink),transparent)}
+  .stage::after{right:0;background:linear-gradient(-90deg,var(--ink),transparent)}
+  .track{display:flex;gap:22px;width:max-content;animation:walk 60s linear infinite;padding:10px 0}
+  .stage:hover .track{animation-play-state:paused}
+  @keyframes walk{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .look{width:clamp(190px,22vw,260px);flex:none;cursor:pointer}
+  .look .frame{aspect-ratio:3/4;overflow:hidden;border-radius:4px;background:#000;position:relative}
+  .look img{width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
+  .look:hover img{transform:scale(1.05)}
+  .look .cap{display:flex;justify-content:space-between;margin-top:10px;font-size:14px;color:#e8dfd1}
+  .look .cap em{font-style:normal;color:var(--gold-2)}
+  .floor{height:2px;margin:26px clamp(16px,4vw,48px) 0;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+  @media (prefers-reduced-motion:reduce){.track{animation:none;overflow-x:auto;width:auto}}
+
+  /* Shop */
+  main{max-width:1200px;margin:0 auto;padding:clamp(32px,5vw,60px) clamp(16px,4vw,48px)}
+  .shop-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin-bottom:24px}
+  .shop-head h2{font-family:var(--serif);font-size:clamp(30px,4vw,42px);margin:0;font-weight:600}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap}
+  .tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-size:14px}
+  .tab[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:24px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+  .card .ph{aspect-ratio:3/4;overflow:hidden;position:relative;cursor:zoom-in;background:var(--paper-2)}
+  .card .ph img{width:100%;height:100%;object-fit:cover}
+  .badge{position:absolute;top:10px;left:10px;background:var(--ink);color:var(--paper);font-size:12px;padding:4px 10px;border-radius:999px}
+  .badge.out{background:var(--warn)}
+  .card .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .card h3{font-family:var(--serif);font-size:22px;margin:0;font-weight:600;line-height:1.15}
+  .meta{font-size:13px;color:var(--muted)}
+  .row{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px}
+  .price{font-weight:600;font-size:17px}
+  .add{background:var(--gold);color:var(--ink);border:none;border-radius:4px;padding:9px 14px;font-weight:600}
+  .add:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
+
+  .trust{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:56px;border-top:1px solid var(--line);padding-top:32px}
+  .trust div{font-size:14px;color:var(--ink-2);line-height:1.5}
+  .trust b{display:block;font-family:var(--serif);font-size:20px;margin-bottom:4px}
+  footer{background:var(--ink);color:#bdb2a2;text-align:center;font-size:13px;padding:28px 16px}
+  footer a{color:var(--gold-2)}
+
+  /* Drawer */
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:.25s;z-index:30}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;height:100%;width:min(440px,100%);background:var(--paper);z-index:40;transform:translateX(100%);
+    transition:transform .3s ease;display:flex;flex-direction:column}
+  .drawer.on{transform:none}
+  .drawer header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}
+  .drawer h3{font-family:var(--serif);font-size:26px;margin:0}
+  .x{background:none;border:none;font-size:26px;line-height:1}
+  .drawer .scroll{overflow:auto;padding:16px 20px;flex:1}
+  .line{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .line img{width:64px;height:80px;object-fit:cover;border-radius:3px}
+  .line .n{font-weight:500;font-size:14px}
+  .qty{display:flex;align-items:center;gap:6px;margin-top:6px}
+  .qty button{width:26px;height:26px;border:1px solid var(--line);background:#fff;border-radius:3px}
+  .rm{background:none;border:none;color:var(--warn);font-size:12px;padding:0;margin-top:4px}
+  form label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+  form input,form select,form textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:4px;font:inherit;background:#fff}
+  .totals{border-top:1px solid var(--line);padding:16px 20px;background:#fff}
+  .totals .r{display:flex;justify-content:space-between;font-size:14px;margin:4px 0}
+  .totals .r.big{font-size:18px;font-weight:600;margin-top:8px}
+  .pay{width:100%;background:var(--ink);color:var(--paper);border:none;border-radius:4px;padding:14px;font-weight:600;margin-top:12px;font-size:16px}
+  .pay:disabled{opacity:.5;cursor:not-allowed}
+  .note{font-size:12px;color:var(--muted);margin-top:8px;text-align:center}
+  .empty{color:var(--muted);text-align:center;padding:40px 0}
+  .err{color:var(--warn);font-size:13px;margin-top:8px}
+
+  /* Lightbox + success */
+  .modal{position:fixed;inset:0;display:none;place-items:center;z-index:50;background:rgba(10,8,6,.85);padding:16px}
+  .modal.on{display:grid}
+  .modal img{max-height:86vh;border-radius:4px}
+  .done{background:var(--paper);border-radius:8px;max-width:420px;padding:28px;text-align:center}
+  .done h3{font-family:var(--serif);font-size:30px;margin:0 0 8px}
+  .done code{background:var(--paper-2);padding:3px 8px;border-radius:3px}
+  .wa{display:inline-block;margin-top:16px;background:#1f8f4e;color:#fff;text-decoration:none;padding:12px 18px;border-radius:4px;font-weight:600}
+</style>
+</head>
+<body>
+<div id="testbar" class="testbar" hidden>Test mode: payments use Paystack test keys, so no real money moves.</div>
+
+<header class="top">
+  <div class="brand" id="brand">Kaftan <span>&</span> Caps</div>
+  <button class="cart-btn" id="openCart" aria-label="Open cart">Cart <b id="count">0</b></button>
+</header>
+
+<section class="runway" aria-label="Runway">
+  <div class="runway-head">
+    <div class="eyebrow">This week on the runway</div>
+    <h1>Dressed for every occasion.</h1>
+    <p id="tagline"></p>
+  </div>
+  <div class="stage"><div class="track" id="track"></div></div>
+  <div class="floor"></div>
+</section>
+
+<main>
+  <div class="shop-head">
+    <h2>Shop the collection</h2>
+    <div class="tabs" id="tabs"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+
+  <div class="trust">
+    <div><b>Secure payment</b>Pay by card, bank transfer or USSD through Paystack.</div>
+    <div><b>Delivered to you</b>Choose pick-up, city delivery or delivery to other states at checkout.</div>
+    <div><b>Questions?</b><a id="waLink" href="#" target="_blank" rel="noopener">Chat with us on WhatsApp</a> before you buy.</div>
+  </div>
+</main>
+
+<footer><span id="foot"></span></footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Cart">
+  <header><h3>Your cart</h3><button class="x" id="closeCart" aria-label="Close">×</button></header>
+  <div class="scroll">
+    <div id="lines"></div>
+    <form id="checkout" autocomplete="on" hidden>
+      <label for="fName">Full name</label><input id="fName" required>
+      <label for="fEmail">Email (for your receipt)</label><input id="fEmail" type="email" required>
+      <label for="fPhone">Phone / WhatsApp</label><input id="fPhone" type="tel" required>
+      <label for="fZone">Delivery</label><select id="fZone"></select>
+      <label for="fAddr">Delivery address</label><textarea id="fAddr" rows="2"></textarea>
+    </form>
+  </div>
+  <div class="totals" id="totals" hidden>
+    <div class="r"><span>Items</span><span id="tItems"></span></div>
+    <div class="r"><span>Delivery</span><span id="tDel"></span></div>
+    <div class="r big"><span>Total</span><span id="tAll"></span></div>
+    <button class="pay" id="payBtn">Pay securely</button>
+    <div class="err" id="err"></div>
+    <div class="note">Payment is processed by Paystack. Your order goes straight to the seller.</div>
+  </div>
+</aside>
+
+<div class="modal" id="lightbox"><img id="lbImg" alt=""></div>
+<div class="modal" id="success"><div class="done">
+  <h3>Thank you!</h3>
+  <p>Your payment was received. Reference:<br><code id="ref"></code></p>
+  <p>Send your order to the seller on WhatsApp so they can arrange delivery.</p>
+  <a class="wa" id="waOrder" href="#" target="_blank" rel="noopener">Send order on WhatsApp</a>
+  <p><button class="tab" id="closeDone" style="margin-top:14px">Continue shopping</button></p>
+</div></div>
+
+<script>
+(function(){
+  const C = window.SITE_CONFIG, P = window.PRODUCTS;
+  const $ = s => document.querySelector(s);
+  const naira = n => "₦" + Number(n).toLocaleString("en-NG");
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const byId = id => P.find(p => p.id === id);
+
+  // Branding
+  document.title = C.BUSINESS_NAME;
+  const parts = C.BUSINESS_NAME.split("&");
+  $("#brand").innerHTML = parts.length === 2 ? esc(parts[0]) + "<span>&amp;</span>" + esc(parts[1]) : esc(C.BUSINESS_NAME);
+  $("#tagline").textContent = C.TAGLINE;
+  $("#foot").innerHTML = "© " + new Date().getFullYear() + " " + esc(C.BUSINESS_NAME) + " · Payments by Paystack";
+  $("#waLink").href = "https://wa.me/" + C.WHATSAPP_NUMBER;
+  if (!C.PAYSTACK_PUBLIC_KEY.startsWith("pk_live")) $("#testbar").hidden = false;
+
+  // Runway: product list doubled so the loop is seamless
+  const look = p => `<div class="look" data-img="${esc(p.image)}"><div class="frame"><img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy"></div>
+    <div class="cap"><span>${esc(p.name)}</span><em>${naira(p.price)}</em></div></div>`;
+  const avail = P.filter(p => p.stock > 0);
+  $("#track").innerHTML = (avail.map(look).join("")).repeat(2);
+  $("#track").addEventListener("click", e => { const l = e.target.closest(".look"); if (l) openLb(l.dataset.img); });
+
+  // Tabs + grid
+  const cats = ["All", ...new Set(P.map(p => p.category))];
+  let cat = "All";
+  $("#tabs").innerHTML = cats.map(c => `<button class="tab" aria-pressed="${c==="All"}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+  $("#tabs").addEventListener("click", e => {
+    const b = e.target.closest(".tab"); if (!b) return;
+    cat = b.dataset.c;
+    document.querySelectorAll("#tabs .tab").forEach(t => t.setAttribute("aria-pressed", t === b));
+    renderGrid();
+  });
+  function renderGrid(){
+    $("#grid").innerHTML = P.filter(p => cat === "All" || p.category === cat).map(p => {
+      const out = p.stock <= 0;
+      return `<article class="card">
+        <div class="ph" data-img="${esc(p.image)}"><img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">
+          <span class="badge ${out?"out":""}">${out ? "Sold out" : (p.size === "Bundle" ? "Bundle" : "Size " + esc(p.size))}</span></div>
+        <div class="body"><h3>${esc(p.name)}</h3><div class="meta">${esc(p.description)}</div>
+          <div class="row"><span class="price">${naira(p.price)}</span>
+          <button class="add" data-id="${esc(p.id)}" ${out?"disabled":""}>${out?"Sold out":"Add to cart"}</button></div></div></article>`;
+    }).join("");
+  }
+  renderGrid();
+  $("#grid").addEventListener("click", e => {
+    const a = e.target.closest(".add"); if (a) { add(a.dataset.id); return; }
+    const ph = e.target.closest(".ph"); if (ph) openLb(ph.dataset.img);
+  });
+
+  // Lightbox
+  function openLb(src){ $("#lbImg").src = src; $("#lightbox").classList.add("on"); }
+  $("#lightbox").addEventListener("click", () => $("#lightbox").classList.remove("on"));
+
+  // Cart (kept in memory; also saved in the browser when allowed)
+  let cart = {};
+  try { cart = JSON.parse(localStorage.getItem("cart") || "{}"); } catch(e) {}
+  const save = () => { try { localStorage.setItem("cart", JSON.stringify(cart)); } catch(e) {} };
+  function add(id){
+    const p = byId(id); if (!p) return;
+    cart[id] = Math.min((cart[id] || 0) + 1, p.stock);
+    save(); renderCart(); openCart();
+  }
+  $("#fZone").innerHTML = C.DELIVERY_ZONES.map((z,i) => `<option value="${i}">${esc(z.name)}${z.fee ? " — " + naira(z.fee) : ""}</option>`).join("");
+  $("#fZone").addEventListener("change", renderCart);
+
+  function totals(){
+    const items = Object.entries(cart).reduce((s,[id,q]) => { const p = byId(id); return p ? s + p.price*q : s; }, 0);
+    const del = items ? C.DELIVERY_ZONES[+$("#fZone").value].fee : 0;
+    return { items, del, all: items + del };
+  }
+  function renderCart(){
+    Object.keys(cart).forEach(id => { const p = byId(id); if (!p || cart[id] <= 0 || p.stock <= 0) delete cart[id]; });
+    const ids = Object.keys(cart);
+    $("#count").textContent = ids.reduce((s,id) => s + cart[id], 0);
+    $("#lines").innerHTML = ids.length ? ids.map(id => { const p = byId(id); return `<div class="line"><img src="${esc(p.image)}" alt="">
+      <div><div class="n">${esc(p.name)}</div><div class="meta">${p.size==="Bundle"?"Bundle":"Size "+esc(p.size)}</div>
+      <div class="qty"><button data-d="-1" data-id="${id}">−</button><span>${cart[id]}</span><button data-d="1" data-id="${id}">+</button></div>
+      <button class="rm" data-rm="${id}">Remove</button></div><div>${naira(p.price*cart[id])}</div></div>`; }).join("")
+      : `<div class="empty">Your cart is empty.</div>`;
+    $("#checkout").hidden = $("#totals").hidden = !ids.length;
+    const t = totals();
+    $("#tItems").textContent = naira(t.items); $("#tDel").textContent = naira(t.del); $("#tAll").textContent = naira(t.all);
+    save();
+  }
+  $("#lines").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.rm) delete cart[b.dataset.rm];
+    else { const p = byId(b.dataset.id); cart[b.dataset.id] = Math.max(0, Math.min(p.stock, cart[b.dataset.id] + +b.dataset.d)); }
+    renderCart();
+  });
+  renderCart();
+
+  const openCart = () => { $("#drawer").classList.add("on"); $("#scrim").classList.add("on"); };
+  const closeCart = () => { $("#drawer").classList.remove("on"); $("#scrim").classList.remove("on"); };
+  $("#openCart").onclick = openCart; $("#closeCart").onclick = closeCart; $("#scrim").onclick = closeCart;
+
+  // Checkout
+  function orderText(ref){
+    const t = totals(), z = C.DELIVERY_ZONES[+$("#fZone").value];
+    const lines = Object.keys(cart).map(id => { const p = byId(id); return `- ${p.name} (${p.size}) x${cart[id]} = ${naira(p.price*cart[id])}`; });
+    return [`New PAID order — ${C.BUSINESS_NAME}`, `Paystack ref: ${ref}`, "", ...lines, "",
+      `Delivery: ${z.name} (${naira(t.del)})`, `Total paid: ${naira(t.all)}`, "",
+      `Name: ${$("#fName").value}`, `Phone: ${$("#fPhone").value}`, `Email: ${$("#fEmail").value}`, `Address: ${$("#fAddr").value || "-"}`].join("\n");
+  }
+  $("#payBtn").onclick = () => {
+    $("#err").textContent = "";
+    const f = $("#checkout");
+    if (!f.reportValidity()) return;
+    const zone = C.DELIVERY_ZONES[+$("#fZone").value];
+    if (zone.fee > 0 && !$("#fAddr").value.trim()) { $("#err").textContent = "Please add your delivery address."; return; }
+    if (typeof PaystackPop === "undefined") { $("#err").textContent = "Payment could not load. Check your connection and try again."; return; }
+    if (C.PAYSTACK_PUBLIC_KEY.includes("REPLACE_ME")) { $("#err").textContent = "Paystack key not set yet (see config.js)."; return; }
+    const t = totals();
+    const items = Object.keys(cart).map(id => ({ id, name: byId(id).name, qty: cart[id], price: byId(id).price }));
+    const tx = {
+      key: C.PAYSTACK_PUBLIC_KEY,
+      email: $("#fEmail").value.trim(),
+      amount: t.all * 100,            // kobo
+      currency: C.CURRENCY,
+      metadata: {
+        items, delivery: zone.name, phone: $("#fPhone").value, address: $("#fAddr").value,
+        custom_fields: [
+          { display_name: "Customer", variable_name: "customer", value: $("#fName").value },
+          { display_name: "Phone", variable_name: "phone", value: $("#fPhone").value },
+          { display_name: "Items", variable_name: "items", value: items.map(i => `${i.name} x${i.qty}`).join(", ") }
+        ]
+      },
+      onSuccess: res => {
+        const ref = res.reference || res.trxref || "";
+        $("#ref").textContent = ref;
+        $("#waOrder").href = "https://wa.me/" + C.WHATSAPP_NUMBER + "?text=" + encodeURIComponent(orderText(ref));
+        cart = {}; renderCart(); closeCart();
+        $("#success").classList.add("on");
+      },
+      onCancel: () => { $("#err").textContent = "Payment was cancelled."; }
+    };
+    if (C.MONSUR_SUBACCOUNT && !C.MONSUR_SUBACCOUNT.includes("REPLACE_ME")) {
+      tx.subaccount = C.MONSUR_SUBACCOUNT;
+      tx.bearer = C.FEE_BEARER;
+    }
+    new PaystackPop().newTransaction(tx);
+  };
+  $("#closeDone").onclick = () => $("#success").classList.remove("on");
+})();
+</script>
+</body>
+</html>
