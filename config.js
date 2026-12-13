@@ -6,7 +6,7 @@ window.SITE_CONFIG = {
   TAGLINE: "Hand-picked caps and premium kaftan fabrics, delivered to your door.",
 
   // Monsur's WhatsApp number, international format, digits only (234...)
-  WHATSAPP_NUMBER: "2340000000000",
+  WHATSAPP_NUMBER: "2348033362256",
 
   // ---- Paystack ------------------------------------------------
   // Hakeem owns the main Paystack account. Use the PUBLIC key only
